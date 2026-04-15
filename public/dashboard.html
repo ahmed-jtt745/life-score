@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LifeScore Dashboard — View your daily scores, track habits, and monitor your streaks.">
+  <title>Dashboard — LifeScore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Loading Screen -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-brand">⚡ LifeScore</div>
+    <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
+  </div>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">☰</button>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">⚡</div>
+        <h2>LifeScore</h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="sidebar-link active" id="nav-dashboard">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/history" class="sidebar-link" id="nav-history">
+          <span class="icon">📅</span>
+          <span>History</span>
+        </a>
+        <a href="/habit-stats" class="sidebar-link" id="nav-habit-stats">
+          <span class="icon">🎯</span>
+          <span>Habit Stats</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="user-avatar">?</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="user-name">Loading...</div>
+            <div class="sidebar-user-email" id="user-email">...</div>
+          </div>
+        </div>
+        <button class="sidebar-link" id="logout-btn" style="width:100%;margin-top:8px;color:var(--danger)">
+          <span class="icon">🚪</span>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="page-header">
+        <div>
+          <h1 class="page-title" id="greeting">Good morning 👋</h1>
+          <p class="page-subtitle" id="date-display"></p>
+        </div>
+      </header>
+
+      <!-- Stats Grid -->
+      <section class="stats-grid animate-in animate-delay-1" id="stats-grid">
+        <div class="stat-card accent">
+          <div class="stat-icon">📈</div>
+          <div class="stat-value" id="stat-today">—</div>
+          <div class="stat-label">Today's Score</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="stat-weekly">—</div>
+          <div class="stat-label">Weekly Average</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-icon">🗓️</div>
+          <div class="stat-value" id="stat-monthly">—</div>
+          <div class="stat-label">Monthly Average</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-completed">—</div>
+          <div class="stat-label">Completed Today</div>
+        </div>
+      </section>
+
+      <!-- Streak & Insight Row -->
+      <section class="streak-card animate-in animate-delay-2" id="streak-section">
+        <div class="streak-fire">🔥</div>
+        <div class="streak-info">
+          <h3><span id="streak-count">0</span> Day Streak</h3>
+          <p>Keep going! Consistency is key.</p>
+        </div>
+        <div class="streak-best">
+          <div class="streak-best-label">Best Streak</div>
+          <div class="streak-best-value" id="streak-best">0</div>
+        </div>
+      </section>
+
+      <!-- Insight Card -->
+      <section class="insight-card animate-in animate-delay-3" id="insight-section">
+        <div class="insight-icon">💡</div>
+        <div class="insight-text" id="insight-text">Loading weekly insight...</div>
+      </section>
+
+      <!-- Today's Progress + Habits -->
+      <div class="charts-grid animate-in animate-delay-3">
+        <!-- Circular Progress -->
+        <div class="chart-card">
+          <div class="chart-title">📍 Today's Progress</div>
+          <div class="progress-ring-container">
+            <div class="progress-ring">
+              <svg viewBox="0 0 200 200">
+                <circle class="progress-ring-bg" cx="100" cy="100" r="85"></circle>
+                <circle class="progress-ring-fill" id="progress-fill" cx="100" cy="100" r="85"
+                  stroke-dasharray="534.07" stroke-dashoffset="534.07"></circle>
+              </svg>
+              <div class="progress-ring-text">
+                <div class="progress-ring-value" id="progress-value">0%</div>
+                <div class="progress-ring-label">completed</div>
+              </div>
+            </div>
+            <div class="motivational-message" id="motivational-message">Start your day! 🌅</div>
+          </div>
+        </div>
+
+        <!-- Daily Score Line Chart -->
+        <div class="chart-card">
+          <div class="chart-title">📈 Daily Scores (Last 14 Days)</div>
+          <div class="chart-wrapper">
+            <canvas id="daily-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Habits Section -->
+      <section class="habits-section animate-in animate-delay-4">
+        <div class="habits-header">
+          <h2 class="habits-title">🎯 Today's Habits</h2>
+          <button class="btn btn-secondary btn-sm" id="add-habit-btn">+ Add Habit</button>
+        </div>
+        <div class="habits-grid" id="habits-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Weekly Bar Chart -->
+      <section class="animate-in animate-delay-5" style="margin-bottom:32px">
+        <div class="chart-card">
+          <div class="chart-title">📊 This Week's Performance</div>
+          <div class="chart-wrapper">
+            <canvas id="weekly-chart"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Habit Modal -->
+  <div class="modal-overlay" id="add-habit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Habit</h3>
+        <button class="modal-close" id="close-add-habit">✕</button>
+      </div>
+      <form class="add-habit-form" id="add-habit-form">
+        <div class="form-group">
+          <label class="form-label" for="habit-name-input">Habit Name</label>
+          <input class="form-input" type="text" id="habit-name-input" placeholder="e.g., Meditate, Walk" required maxlength="50">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Choose Icon</label>
+          <div class="emoji-picker" id="emoji-picker">
+            <button type="button" class="emoji-option selected" data-emoji="✅">✅</button>
+            <button type="button" class="emoji-option" data-emoji="💧">💧</button>
+            <button type="button" class="emoji-option" data-emoji="🏋️">🏋️</button>
+            <button type="button" class="emoji-option" data-emoji="📚">📚</button>
+            <button type="button" class="emoji-option" data-emoji="🥗">🥗</button>
+            <button type="button" class="emoji-option" data-emoji="😴">😴</button>
+            <button type="button" class="emoji-option" data-emoji="📖">📖</button>
+            <button type="button" class="emoji-option" data-emoji="🧘">🧘</button>
+            <button type="button" class="emoji-option" data-emoji="🏃">🏃</button>
+            <button type="button" class="emoji-option" data-emoji="💊">💊</button>
+            <button type="button" class="emoji-option" data-emoji="🎯">🎯</button>
+            <button type="button" class="emoji-option" data-emoji="🎨">🎨</button>
+            <button type="button" class="emoji-option" data-emoji="🎵">🎵</button>
+            <button type="button" class="emoji-option" data-emoji="🧹">🧹</button>
+            <button type="button" class="emoji-option" data-emoji="💰">💰</button>
+            <button type="button" class="emoji-option" data-emoji="🌿">🌿</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Scoring Type</label>
+          <div class="scoring-type-toggle">
+            <button type="button" class="scoring-type-btn active" data-type="boolean">✓ Checkbox</button>
+            <button type="button" class="scoring-type-btn" data-type="scale">📏 Scale (1-10)</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:24px">Add Habit</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <div class="completion-particles" id="completion-particles"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/habits.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

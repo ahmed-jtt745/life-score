@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LifeScore History — Browse your past performance with a color-coded calendar view.">
+  <title>History — LifeScore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Loading Screen -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-brand">⚡ LifeScore</div>
+    <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
+  </div>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">☰</button>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">⚡</div>
+        <h2>LifeScore</h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="sidebar-link" id="nav-dashboard">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/history" class="sidebar-link active" id="nav-history">
+          <span class="icon">📅</span>
+          <span>History</span>
+        </a>
+        <a href="/habit-stats" class="sidebar-link" id="nav-habit-stats">
+          <span class="icon">🎯</span>
+          <span>Habit Stats</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="user-avatar">?</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="user-name">Loading...</div>
+            <div class="sidebar-user-email" id="user-email">...</div>
+          </div>
+        </div>
+        <button class="sidebar-link" id="logout-btn" style="width:100%;margin-top:8px;color:var(--danger)">
+          <span class="icon">🚪</span>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">📅 Performance History</h1>
+          <p class="page-subtitle">Click on any day to see your detailed breakdown</p>
+        </div>
+      </header>
+
+      <!-- Monthly Stats -->
+      <section class="stats-grid animate-in animate-delay-1" id="history-stats">
+        <div class="stat-card accent">
+          <div class="stat-icon">📈</div>
+          <div class="stat-value" id="history-avg">—</div>
+          <div class="stat-label">Monthly Average</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon">📆</div>
+          <div class="stat-value" id="history-days">—</div>
+          <div class="stat-label">Days Tracked</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="history-best-day">—</div>
+          <div class="stat-label">Best Day</div>
+        </div>
+      </section>
+
+      <!-- Calendar -->
+      <section class="calendar-container animate-in animate-delay-2">
+        <div class="calendar-header">
+          <div class="calendar-nav">
+            <button class="calendar-nav-btn" id="cal-prev" aria-label="Previous month">◀</button>
+            <span class="calendar-month" id="cal-month-label">April 2026</span>
+            <button class="calendar-nav-btn" id="cal-next" aria-label="Next month">▶</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="cal-today-btn">Today</button>
+        </div>
+
+        <div class="calendar-weekdays">
+          <div class="calendar-weekday">Mon</div>
+          <div class="calendar-weekday">Tue</div>
+          <div class="calendar-weekday">Wed</div>
+          <div class="calendar-weekday">Thu</div>
+          <div class="calendar-weekday">Fri</div>
+          <div class="calendar-weekday">Sat</div>
+          <div class="calendar-weekday">Sun</div>
+        </div>
+
+        <div class="calendar-days" id="calendar-days">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="calendar-legend">
+          <div class="calendar-legend-item">
+            <div class="calendar-legend-color" style="background:rgba(0,212,170,0.6)"></div>
+            <span>90-100%</span>
+          </div>
+          <div class="calendar-legend-item">
+            <div class="calendar-legend-color" style="background:rgba(0,212,170,0.35)"></div>
+            <span>70-89%</span>
+          </div>
+          <div class="calendar-legend-item">
+            <div class="calendar-legend-color" style="background:rgba(255,192,72,0.4)"></div>
+            <span>50-69%</span>
+          </div>
+          <div class="calendar-legend-item">
+            <div class="calendar-legend-color" style="background:rgba(255,92,108,0.35)"></div>
+            <span>30-49%</span>
+          </div>
+          <div class="calendar-legend-item">
+            <div class="calendar-legend-color" style="background:rgba(255,92,108,0.15)"></div>
+            <span>0-29%</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Day Detail Modal -->
+  <div class="modal-overlay" id="day-detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-day-title">Day Details</h3>
+        <button class="modal-close" id="close-day-modal">✕</button>
+      </div>
+      <div class="modal-entries" id="modal-entries">
+        <!-- Populated by JS -->
+      </div>
+      <div class="modal-summary" id="modal-summary">
+        <div class="modal-summary-score" id="modal-score">—</div>
+        <div class="modal-summary-label">Total Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/history.js"></script>
+</body>
+</html>

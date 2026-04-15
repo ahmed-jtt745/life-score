@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LifeScore — View detailed statistics for individual habits with charts and insights.">
+  <title>Habit Stats — LifeScore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Loading Screen -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-brand">⚡ LifeScore</div>
+    <div class="spinner" style="width:32px;height:32px;border-width:3px"></div>
+  </div>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">☰</button>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">⚡</div>
+        <h2>LifeScore</h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="sidebar-link" id="nav-dashboard">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/history" class="sidebar-link" id="nav-history">
+          <span class="icon">📅</span>
+          <span>History</span>
+        </a>
+        <a href="/habit-stats" class="sidebar-link active" id="nav-habit-stats">
+          <span class="icon">🎯</span>
+          <span>Habit Stats</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="user-avatar">?</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="user-name">Loading...</div>
+            <div class="sidebar-user-email" id="user-email">...</div>
+          </div>
+        </div>
+        <button class="sidebar-link" id="logout-btn" style="width:100%;margin-top:8px;color:var(--danger)">
+          <span class="icon">🚪</span>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">🎯 Habit Statistics</h1>
+          <p class="page-subtitle">Deep-dive into individual habit performance</p>
+        </div>
+      </header>
+
+      <!-- Habit Selector -->
+      <div class="habit-selector animate-in animate-delay-1">
+        <label for="habit-select">Select a Habit</label>
+        <select class="habit-select" id="habit-select">
+          <option value="">— Choose a habit —</option>
+        </select>
+      </div>
+
+      <!-- Empty State -->
+      <div class="habit-stats-empty" id="habit-stats-empty">
+        <span class="icon">📊</span>
+        <p style="font-size:1.1rem;margin-bottom:6px;font-weight:600">Select a habit above</p>
+        <p>Choose a habit to see its detailed performance analytics</p>
+      </div>
+
+      <!-- Stats Content (hidden until habit selected) -->
+      <div class="habit-stats-content" id="habit-stats-content">
+        <!-- Header with habit info -->
+        <div class="habit-stats-header animate-in">
+          <div class="habit-stats-icon" id="hs-icon">💧</div>
+          <div class="habit-stats-info">
+            <h1 id="hs-name">Drink Water</h1>
+            <p id="hs-type">Boolean · Checkbox</p>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid animate-in animate-delay-1">
+          <div class="stat-card accent">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="hs-completion">—</div>
+            <div class="stat-label">Completion Rate</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-value" id="hs-streak">—</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-value" id="hs-best-streak">—</div>
+            <div class="stat-label">Best Streak</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-icon">📆</div>
+            <div class="stat-value" id="hs-total-days">—</div>
+            <div class="stat-label">Days Tracked</div>
+          </div>
+        </div>
+
+        <!-- Completion Donut + Summary Row -->
+        <div class="charts-grid animate-in animate-delay-2">
+          <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+            <div class="chart-title" style="align-self:flex-start">📊 Overall Completion</div>
+            <div class="completion-donut">
+              <svg viewBox="0 0 140 140">
+                <circle class="completion-donut-bg" cx="70" cy="70" r="58"></circle>
+                <circle class="completion-donut-fill" id="hs-donut-fill" cx="70" cy="70" r="58"
+                  stroke-dasharray="364.42" stroke-dashoffset="364.42"></circle>
+              </svg>
+              <div class="completion-donut-text">
+                <div class="completion-donut-value" id="hs-donut-value">0%</div>
+                <div class="completion-donut-label">completed</div>
+              </div>
+            </div>
+            <div style="text-align:center">
+              <span style="color:var(--text-muted);font-size:0.85rem" id="hs-completed-count">0 of 0 days</span>
+            </div>
+          </div>
+
+          <!-- 30-Day Trend Chart -->
+          <div class="chart-card">
+            <div class="chart-title">📈 Last 30 Days</div>
+            <div class="chart-wrapper">
+              <canvas id="habit-trend-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Breakdown Bar Chart -->
+        <div class="chart-card animate-in animate-delay-3" style="margin-bottom:32px">
+          <div class="chart-title">📊 Weekly Completion Rate (Last 4 Weeks)</div>
+          <div class="chart-wrapper" style="height:220px">
+            <canvas id="habit-weekly-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/habit-stats.js"></script>
+</body>
+</html>

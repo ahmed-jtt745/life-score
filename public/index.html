@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LifeScore — Track your daily habits, score your performance, and crush your goals with a beautiful personal dashboard.">
+  <title>LifeScore — Personal Performance Tracker</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <main class="auth-page" id="auth-page">
+    <div class="auth-container animate-in">
+      <div class="auth-brand">
+        <h1>⚡ LifeScore</h1>
+        <p>Track habits. Score performance. Level up your life.</p>
+      </div>
+
+      <div class="auth-card">
+        <!-- Tabs -->
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="tab-login" role="tab" aria-selected="true" data-tab="login">Log In</button>
+          <button class="auth-tab" id="tab-signup" role="tab" aria-selected="false" data-tab="signup">Sign Up</button>
+        </div>
+
+        <!-- Messages -->
+        <div class="auth-message" id="auth-message"></div>
+
+        <!-- Login Form -->
+        <form class="auth-form active" id="login-form" data-form="login" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email</label>
+            <input class="form-input" type="email" id="login-email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-input" type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+            <span class="btn-text">Log In</span>
+            <span class="spinner" style="display:none"></span>
+          </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form class="auth-form" id="signup-form" data-form="signup" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full Name</label>
+            <input class="form-input" type="text" id="signup-name" placeholder="Your name" required autocomplete="name">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email</label>
+            <input class="form-input" type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-password">Password</label>
+            <input class="form-input" type="password" id="signup-password" placeholder="Min. 8 chars, upper, lower, digit, special" required minlength="8" autocomplete="new-password">
+            <div class="password-strength" id="password-strength" style="display:none"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-confirm">Confirm Password</label>
+            <input class="form-input" type="password" id="signup-confirm" placeholder="Repeat your password" required autocomplete="new-password">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="signup-btn">
+            <span class="btn-text">Create Account</span>
+            <span class="spinner" style="display:none"></span>
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          <p id="auth-switch-text">Don't have an account? <a href="#" id="auth-switch-link">Sign up</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
