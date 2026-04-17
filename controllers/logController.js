@@ -35,6 +35,28 @@ exports.getToday = async (req, res) => {
       });
     }
 
+    // Sync: add any new active habits that are missing from today's log
+    const activeHabits = await Habit.find({ userId: req.user._id, isActive: true }).sort({ order: 1 });
+    const existingHabitIds = new Set(log.entries.map(e => e.habitId.toString()));
+    let needsSave = false;
+
+    for (const habit of activeHabits) {
+      if (!existingHabitIds.has(habit._id.toString())) {
+        log.entries.push({
+          habitId: habit._id,
+          completed: false,
+          score: 0
+        });
+        needsSave = true;
+      }
+    }
+
+    if (needsSave) {
+      // Recalculate maxPossibleScore with all active habits
+      log.maxPossibleScore = activeHabits.reduce((sum, h) => sum + h.maxScore, 0);
+      await log.save();
+    }
+
     // Populate habit details alongside entries
     const habits = await Habit.find({ userId: req.user._id }).lean();
     const habitMap = {};
